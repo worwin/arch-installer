@@ -86,10 +86,21 @@ class DesktopAssetTests(unittest.TestCase):
         source = (installer.HERE / "assets/qtile/config.py").read_text()
         self.assertNotIn("#d75f5f", source)
         self.assertNotIn("#8f3d3d", source)
-        self.assertEqual(source.count('border_focus="#404040"'), 3)
+        self.assertEqual(source.count('border_focus="#eeeeee"'), 3)
         self.assertEqual(source.count('border_normal="#404040"'), 3)
-        self.assertIn('border_focus_stack="#404040"', source)
+        self.assertIn('border_focus_stack="#eeeeee"', source)
         self.assertIn('border_normal_stack="#404040"', source)
+
+    def test_title_centres_on_screen_and_stays_inside_widget(self):
+        tree = ast.parse((installer.HERE / "assets/qtile/config.py").read_text())
+        function = next(n for n in tree.body if isinstance(n, ast.FunctionDef)
+                        and n.name == "centered_title_padding")
+        namespace = {}
+        exec(compile(ast.Module(body=[function], type_ignores=[]), "config.py", "exec"), namespace)
+        padding = namespace["centered_title_padding"]
+        self.assertEqual(padding(1024, 80, 600, 100), 382)
+        self.assertEqual(padding(640, 80, 200, 190), 10)
+        self.assertEqual(padding(640, 80, 100, 300), 0)
 
     def run_compatibility_guard(self, extension):
         tree = ast.parse((installer.HERE / "assets/qtile/config.py").read_text())

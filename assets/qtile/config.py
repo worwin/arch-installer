@@ -78,6 +78,25 @@ class WorkspaceBox(widget.GroupBox):
                 if group.name in ("1", "2") or group.windows or group.screen]
 
 
+def centered_title_padding(bar_width, offset, width, text_width):
+    # Aim for the screen centre, but keep long titles away from neighbouring widgets.
+    return max(0, min((bar_width - text_width) / 2 - offset, width - text_width))
+
+
+class CenteredWindowName(widget.WindowName):
+    def draw(self):
+        if not self.can_draw():
+            return
+        previous_padding = self.padding
+        self.padding = centered_title_padding(
+            self.bar.width, self.offsetx, self.length, self.layout.width
+        )
+        try:
+            super().draw()
+        finally:
+            self.padding = previous_padding
+
+
 keys = [
     # A list of available commands that can be bound to keys can be found
     # at https://docs.qtile.org/en/latest/manual/config/lazy.html
@@ -169,14 +188,15 @@ for i in groups:
 
 layouts = [
     layout.Columns(
-        border_focus="#404040",
+        border_focus="#eeeeee",
         border_normal="#404040",
-        border_focus_stack="#404040",
+        border_focus_stack="#eeeeee",
         border_normal_stack="#404040",
-        border_width=1,
+        border_width=2,
+        border_on_single=True,
         margin=4,
     ),
-    layout.Max(border_focus="#404040", border_normal="#404040", border_width=1, margin=4),
+    layout.Max(border_focus="#eeeeee", border_normal="#404040", border_width=2, margin=4),
     # Try more layouts by unleashing below layouts.
     # layout.Stack(num_stacks=2),
     # layout.Bsp(),
@@ -208,10 +228,12 @@ screens = [
                     this_current_screen_border="#dddddd",
                     this_screen_border="#999999",
                     borderwidth=2,
+                    fontsize=15,
+                    padding=8,
                     disable_drag=True,
                 ),
                 widget.Prompt(),
-                widget.WindowName(),
+                CenteredWindowName(max_chars=48),
                 widget.Chord(
                     chords_colors={
                         "launch": ("#ff0000", "#ffffff"),
@@ -221,7 +243,7 @@ screens = [
                 # NB Systray is incompatible with Wayland, consider using StatusNotifier instead
                 # widget.StatusNotifier(),
                 widget.Systray() if getattr(qtile.core, "name", "x11") == "x11" else widget.StatusNotifier(),
-                widget.Clock(format="%Y-%m-%d %a %I:%M %p"),
+                widget.Clock(format="%Y-%m-%d %a   %I:%M %p", padding=12),
                 widget.QuickExit(
                     default_text="Log Out",
                     countdown_format="Cancel {}s",
@@ -229,7 +251,7 @@ screens = [
                     width=90,
                 ),
             ],
-            24,
+            28,
             # border_width=[2, 0, 2, 0],  # Draw top and bottom borders
             # border_color=["ff00ff", "000000", "ff00ff", "000000"]  # Borders are magenta
         ),
@@ -257,9 +279,9 @@ bring_front_click = False
 floats_kept_above = True
 cursor_warp = False
 floating_layout = layout.Floating(
-    border_focus="#404040",
+    border_focus="#eeeeee",
     border_normal="#404040",
-    border_width=1,
+    border_width=2,
     float_rules=[
         # Run the utility of `xprop` to see the wm class and name of an X client.
         *layout.Floating.default_float_rules,
