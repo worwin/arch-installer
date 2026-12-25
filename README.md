@@ -130,7 +130,9 @@ python3 scripts/prepare-hyprland.py --apply
 ```
 
 This verifies the Lua config with the installed Hyprland binary and prepares
-Hyprland, Hyprpaper and a separate Waybar profile, keeping backups and a receipt.
+Hyprland and a separate Waybar profile, keeping backups and a receipt.
+The wallpaper uses swaybg: Hyprpaper 0.8.5 exited with a missing-protocols
+error in our Hyper-V session, while swaybg successfully created the background.
 It does not launch a compositor, replace Qtile, enable a display manager, change
 Hyper-V memory settings or prove GPU compatibility. The existing shared wallpaper
 must be installed first using the Qtile desktop profile.

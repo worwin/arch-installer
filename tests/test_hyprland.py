@@ -34,6 +34,14 @@ class HyprlandProfileTests(unittest.TestCase):
         self.assertIn("tray", config["modules-right"])
         self.assertIn("%I:%M %p", config["clock"]["format"])
 
+    def test_wallpaper_uses_tested_swaybg_backend(self):
+        lua = (REPO / "assets/hypr/hyprland.lua").read_text()
+        packages = (REPO / "packages/hyprland.txt").read_text().splitlines()
+        self.assertIn("swaybg", packages)
+        self.assertIn("swaybg -i /usr/share/backgrounds/arch-installer/", lua)
+        self.assertIn(" -m fill", lua)
+        self.assertNotIn("hyprpaper", lua)
+
     def test_prepare_backs_up_user_files_and_does_not_change_qtile(self):
         with tempfile.TemporaryDirectory() as directory:
             home = Path(directory)

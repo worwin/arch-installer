@@ -19,7 +19,7 @@ hl.config({
 })
 
 hl.on("hyprland.start", function()
-    hl.exec_cmd("hyprpaper -c ~/.config/hypr/arch-installer-hyprpaper.conf")
+    hl.exec_cmd("swaybg -i /usr/share/backgrounds/arch-installer/arch_black_and_white_simple.png -m fill")
     hl.exec_cmd("waybar -c ~/.config/waybar/arch-installer/config.json -s ~/.config/waybar/arch-installer/style.css")
 end)
 

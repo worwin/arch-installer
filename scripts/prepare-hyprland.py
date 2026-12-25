@@ -15,7 +15,6 @@ import tempfile
 REPO = Path(__file__).resolve().parents[1]
 FILES = (
     ("assets/hypr/hyprland.lua", ".config/hypr/hyprland.lua"),
-    ("assets/hypr/arch-installer-hyprpaper.conf", ".config/hypr/arch-installer-hyprpaper.conf"),
     ("assets/waybar/config.json", ".config/waybar/arch-installer/config.json"),
     ("assets/waybar/style.css", ".config/waybar/arch-installer/style.css"),
 )
@@ -68,7 +67,7 @@ def main(argv=None):
         return 0
     if sys.platform != "linux" or os.geteuid() == 0:
         raise ValueError("Run as the normal desktop user on Linux, not with sudo.")
-    for command in ("Hyprland", "hyprpaper", "waybar"):
+    for command in ("Hyprland", "swaybg", "waybar"):
         if not shutil.which(command):
             raise ValueError(f"Missing optional profile dependency: {command}")
     version = subprocess.run(["Hyprland", "--version"], check=True, capture_output=True, text=True).stdout
