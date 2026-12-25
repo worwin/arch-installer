@@ -7,7 +7,7 @@ import getpass
 import importlib.metadata
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shlex
 import shutil
@@ -23,6 +23,26 @@ SUPPORTED_VERSIONS = {"4.5"}
 MIB = 1024**2
 GIB = 1024**3
 MIN_DISK = 24 * GIB
+DESKTOP_FILES = (
+    ("assets/qtile/config.py", "/usr/share/arch-installer/qtile/config.py"),
+    ("assets/wallpapers/arch_black_and_white_simple.png",
+     "/usr/share/backgrounds/arch-installer/arch_black_and_white_simple.png"),
+    ("scripts/install-desktop.sh", "/usr/share/arch-installer/install-desktop.sh"),
+)
+
+
+def build_target_script():
+    commands = ["set -euo pipefail"]
+    for source, destination in DESKTOP_FILES:
+        encoded = base64.b64encode((HERE / source).read_bytes()).decode()
+        commands.extend([
+            f"install -d -m 0755 {shlex.quote(str(PurePosixPath(destination).parent))}",
+            f"printf %s {encoded} | base64 --decode > {shlex.quote(destination)}",
+            f"chmod 0644 {shlex.quote(destination)}",
+        ])
+    payload = base64.b64encode((HERE / "scripts/configure-target.sh").read_bytes()).decode()
+    commands.append(f"printf %s {payload} | base64 --decode | bash -e")
+    return "\n".join(commands)
 
 
 def load_defaults():
@@ -32,8 +52,7 @@ def load_defaults():
         for line in (HERE / "packages/pacman.txt").read_text().splitlines()
         if line.split("#", 1)[0].strip()
     ]
-    payload = base64.b64encode((HERE / "scripts/configure-target.sh").read_bytes()).decode()
-    script = f"set -euo pipefail; printf %s {payload} | base64 --decode | bash -e"
+    script = build_target_script()
     config["custom_commands"] = [f"bash -c {shlex.quote(script)}"]
     return config
 

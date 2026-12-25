@@ -71,7 +71,19 @@ the menu, so check Archinstall's success message before rebooting.
   configured. **Timeshift initialization, snapshot scheduling and restore
   validation are not complete yet.** These packages alone are not a backup.
 - Hyper-V integration daemons enabled. No AUR, Flatpak app or npm app installs.
-- No imported personal Qtile configuration: use the packaged defaults first.
+- Reference Qtile configuration and the owner's static Arch wallpaper are applied
+  automatically. Alt is the main modifier; Alt+Enter or F12 opens Alacritty.
+  Existing user Qtile configurations are preserved, not overwritten.
+
+The wallpaper is installed at
+`/usr/share/backgrounds/arch-installer/arch_black_and_white_simple.png` and Qtile
+uses it in fill mode. The configuration is seeded into both `/etc/skel` and the
+accounts Archinstall has already created, without assuming a username. Assets
+are bundled in the local install configuration: no second network download or
+manual copy is required. See [asset provenance](assets/README.md).
+
+This remains a Qtile/X11 installation. Hyprland and any login-manager changes
+are separate future work; the captured configuration does not add either.
 
 The separate EFI `/boot` is not part of root snapshots. Kernel-update recovery
 must be tested before describing snapshots as a reliable rollback mechanism.
@@ -97,6 +109,7 @@ password hashes, raw logs or saved configuration without inspection.
 python3 -m unittest discover -s tests -v
 bash -n install.sh
 bash -n scripts/configure-target.sh
+bash -n scripts/install-desktop.sh
 python3 installer.py --preview
 ```
 

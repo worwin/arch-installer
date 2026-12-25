@@ -4,6 +4,7 @@ set -euo pipefail
 # Archinstall runs this in the new system's chroot, not on the live ISO.
 test -f /etc/arch-release
 test -d /etc/lightdm
+bash /usr/share/arch-installer/install-desktop.sh
 install -d /etc/lightdm/lightdm.conf.d
 printf '%s\n' '[Seat:*]' 'greeter-session=lightdm-gtk-greeter' 'user-session=qtile' \
   > /etc/lightdm/lightdm.conf.d/50-arch-installer.conf
