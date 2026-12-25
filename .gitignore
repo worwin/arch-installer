@@ -1,0 +1,15 @@
+*.iso
+*.img
+*.vhd
+*.vhdx
+*.qcow2
+__pycache__/
+*.pyc
+.venv/
+inventory/
+logs/
+user_credentials.json
+user_configuration.json
+*.log
+.env
+.env.*
