@@ -44,7 +44,11 @@ class DesktopAssetTests(unittest.TestCase):
         self.assertIn('highlight_method="line"', source)
         self.assertIn('default_text="Log Out"', source)
         self.assertNotIn("widget.CurrentLayout()", source)
-        self.assertIn("margin=8", source)
+        self.assertIn("margin=4", source)
+        self.assertIn('countdown_format="Cancel {}s"', source)
+        self.assertIn("width=90", source)
+        self.assertIn("--corner-radius 12", source)
+        self.assertIn("--active-opacity 0.94 --inactive-opacity 0.90", source)
 
     def test_compositor_is_only_started_for_x11(self):
         tree = ast.parse((installer.HERE / "assets/qtile/config.py").read_text())

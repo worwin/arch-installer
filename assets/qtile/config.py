@@ -55,7 +55,10 @@ ensure_x11_unmap_compatibility()
 def start_x11_compositor():
     # Wayland is already composited by Qtile; Picom is only for X11.
     if qtile.core.name == "x11" and shutil.which("picom"):
-        qtile.spawn("picom --config /dev/null --backend xrender --corner-radius 6 --daemon")
+        qtile.spawn(
+            "picom --config /dev/null --backend xrender --corner-radius 12 "
+            "--active-opacity 0.94 --inactive-opacity 0.90 --daemon"
+        )
 
 # mod1 - right alt key
 # mod2 -
@@ -156,8 +159,8 @@ for i in groups:
     )
 
 layouts = [
-    layout.Columns(border_focus_stack=["#d75f5f", "#8f3d3d"], border_width=2, margin=8),
-    layout.Max(border_width=2, margin=8),
+    layout.Columns(border_focus_stack=["#d75f5f", "#8f3d3d"], border_width=1, margin=4),
+    layout.Max(border_width=1, margin=4),
     # Try more layouts by unleashing below layouts.
     # layout.Stack(num_stacks=2),
     # layout.Bsp(),
@@ -203,7 +206,12 @@ screens = [
                 # widget.StatusNotifier(),
                 widget.Systray() if getattr(qtile.core, "name", "x11") == "x11" else widget.StatusNotifier(),
                 widget.Clock(format="%Y-%m-%d %a %I:%M %p"),
-                widget.QuickExit(default_text="Log Out", countdown_format="Cancel logout ({})"),
+                widget.QuickExit(
+                    default_text="Log Out",
+                    countdown_format="Cancel {}s",
+                    countdown_start=3,
+                    width=90,
+                ),
             ],
             24,
             # border_width=[2, 0, 2, 0],  # Draw top and bottom borders
