@@ -108,6 +108,11 @@ in `~/.local/state/arch-installer/backups/qtile-*/`. To restore a previous confi
 copy that backup's `config.py.before` over `~/.config/qtile/config.py` and reload
 Qtile. Backups remain on the machine and are not uploaded to GitHub.
 
+The live helper also checks for crashed/import-error widgets after a reload and
+reports those failures rather than treating an accepted reload request as proof
+that the bar works. The profile includes a conditional, runtime-only X11 API
+compatibility fallback; see [asset notes](assets/README.md).
+
 Qtile is the baseline for Hyper-V. Hyprland is a future optional laptop/lab
 profile, subject to GPU compatibility; more RAM alone does not establish that
 a virtual GPU can run a Wayland compositor. Only tested choices should become

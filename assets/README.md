@@ -6,8 +6,14 @@
 Alt modifier, Alacritty, F12 terminal shortcut, nine groups, Columns/Max layouts
 and a bottom bar. The existing MIT notice is retained in the file.
 
-The only functional adaptation is the wallpaper path, which now points to a
-system-wide asset instead of a file in one user's Pictures directory.
+The wallpaper path now points to a system-wide asset instead of a file in one
+user's Pictures directory. Placeholder bar labels have been removed.
+
+A guarded, runtime-only compatibility alias covers the X11 UnmapWindow API
+mismatch observed with Qtile 0.37.1 and python-xcffib 1.11.0. It delegates to
+UnmapWindow with is_checked=False only when UnmapWindowUnchecked is absent.
+It does not edit installed libraries or override an upstream implementation.
+Review/remove it when the packaged Qtile/library combination no longer needs it.
 
 ## Wallpaper
 

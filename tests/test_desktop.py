@@ -8,7 +8,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from types import ModuleType, SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import installer
@@ -30,6 +32,45 @@ class DesktopAssetTests(unittest.TestCase):
         self.assertIn('wallpaper="/usr/share/backgrounds/arch-installer/arch_black_and_white_simple.png"', source)
         self.assertNotIn("/home/joshua", source)
         self.assertIn("Permission is hereby granted", source)
+
+    def test_bar_has_no_placeholder_labels(self):
+        source = (installer.HERE / "assets/qtile/config.py").read_text()
+        self.assertNotIn('widget.TextBox("default config"', source)
+        self.assertNotIn("Press &lt;M-r&gt; to spawn", source)
+
+    def run_compatibility_guard(self, extension):
+        tree = ast.parse((installer.HERE / "assets/qtile/config.py").read_text())
+        function = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
+                        and node.name == "ensure_x11_unmap_compatibility")
+        module = ast.Module(body=[function], type_ignores=[])
+        xproto = ModuleType("xcffib.xproto")
+        xproto.xprotoExtension = extension
+        xcffib = ModuleType("xcffib")
+        xcffib.xproto = xproto
+        namespace = {}
+        exec(compile(module, "config.py", "exec"), namespace)
+        with patch.dict("sys.modules", {"xcffib": xcffib, "xcffib.xproto": xproto}):
+            namespace["ensure_x11_unmap_compatibility"]()
+
+    def test_x11_compatibility_uses_the_unchecked_operation(self):
+        class Extension:
+            def UnmapWindow(self, window, is_checked=False):
+                return window, is_checked
+
+        self.run_compatibility_guard(Extension)
+        self.assertEqual(Extension().UnmapWindowUnchecked(42), (42, False))
+        first = Extension.UnmapWindowUnchecked
+        self.run_compatibility_guard(Extension)
+        self.assertIs(Extension.UnmapWindowUnchecked, first)
+
+    def test_x11_compatibility_preserves_an_upstream_implementation(self):
+        class Extension:
+            def UnmapWindowUnchecked(self, window):
+                return "upstream", window
+
+        original = Extension.UnmapWindowUnchecked
+        self.run_compatibility_guard(Extension)
+        self.assertIs(Extension.UnmapWindowUnchecked, original)
 
     def test_wallpaper_matches_the_authorized_original(self):
         wallpaper = (installer.HERE / "assets/wallpapers/arch_black_and_white_simple.png").read_bytes()

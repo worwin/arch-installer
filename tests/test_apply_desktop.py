@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 REPO = Path(__file__).resolve().parents[1]
@@ -61,6 +62,25 @@ class ApplyDesktopTests(unittest.TestCase):
     def test_default_invocation_makes_no_changes(self):
         with patch.object(apply_desktop, "apply_profile", side_effect=AssertionError), patch("builtins.print"):
             self.assertEqual(apply_desktop.main([]), 0)
+
+    def check_reload(self, response):
+        socket = Mock()
+        socket.is_socket.return_value = True
+        with patch.object(Path, "glob", return_value=[socket]), \
+             patch.object(apply_desktop.time, "sleep"), \
+             patch.object(apply_desktop.subprocess, "run", return_value=SimpleNamespace(stdout=response)):
+            apply_desktop.reload_qtile(self.home)
+
+    def test_reload_checks_live_widgets(self):
+        self.check_reload(json.dumps("[]"))
+
+    def test_reload_reports_a_crashed_widget(self):
+        with self.assertRaisesRegex(ValueError, "widget errors"):
+            self.check_reload(json.dumps("[('systray', 'ConfigErrorWidget')]"))
+
+    def test_reload_rejects_an_unknown_health_response(self):
+        with self.assertRaisesRegex(ValueError, "not understood"):
+            self.check_reload(json.dumps({"unexpected": True}))
 
 
 if __name__ == "__main__":

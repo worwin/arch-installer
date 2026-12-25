@@ -32,6 +32,23 @@ from libqtile.config import Click, Drag, Group, Key, Match, Screen
 from libqtile.lazy import lazy
 from libqtile.utils import guess_terminal
 
+
+def ensure_x11_unmap_compatibility():
+    # Qtile 0.37 uses this spelling, but xcffib 1.11 exposes UnmapWindow with
+    # is_checked=False instead. Keep this runtime-only fallback until upstream
+    # agrees on the API; never replace a method supplied by xcffib itself.
+    import xcffib.xproto
+
+    extension = xcffib.xproto.xprotoExtension
+    if not hasattr(extension, "UnmapWindowUnchecked"):
+        def unmap_unchecked(self, window):
+            return self.UnmapWindow(window, is_checked=False)
+
+        extension.UnmapWindowUnchecked = unmap_unchecked
+
+
+ensure_x11_unmap_compatibility()
+
 # mod1 - right alt key
 # mod2 -
 # mod3 -
@@ -168,8 +185,6 @@ screens = [
                     },
                     name_transform=lambda name: name.upper(),
                 ),
-                widget.TextBox("default config", name="default"),
-                widget.TextBox("Press &lt;M-r&gt; to spawn", foreground="#d75f5f"),
                 # NB Systray is incompatible with Wayland, consider using StatusNotifier instead
                 # widget.StatusNotifier(),
                 widget.Systray(),

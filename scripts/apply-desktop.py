@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 REPO = Path(__file__).resolve().parents[1]
 CONFIG = REPO / "assets/qtile/config.py"
@@ -76,8 +77,24 @@ def reload_qtile(home):
     sockets = [path for path in (home / ".cache/qtile").glob("qtilesocket.*") if path.is_socket()]
     if len(sockets) != 1:
         raise ValueError("Could not identify one Qtile session. Reload manually with Alt+Ctrl+R.")
-    subprocess.run(["qtile", "cmd-obj", "--socket", str(sockets[0]),
-                    "--object", "root", "--function", "reload_config"], check=True)
+    command = ["qtile", "cmd-obj", "--socket", str(sockets[0]), "--object", "root", "--function"]
+    subprocess.run([*command, "reload_config"], check=True)
+    # A successful IPC request alone does not mean every widget configured.
+    time.sleep(0.5)
+    expression = (
+        "[(w.name, type(w).__name__) for s in self.screens "
+        "for b in (s.top, s.bottom, s.left, s.right) if b "
+        "for w in b.widgets if type(w).__name__ in ('ConfigErrorWidget', 'ImportErrorWidget')]"
+    )
+    response = subprocess.run([*command, "eval", "--args", expression],
+                              check=True, capture_output=True, text=True)
+    errors = json.loads(response.stdout)
+    if isinstance(errors, str):
+        errors = ast.literal_eval(errors)
+    if not isinstance(errors, list):
+        raise ValueError("Qtile reloaded, but its widget health response was not understood.")
+    if errors:
+        raise ValueError(f"Qtile reloaded with widget errors: {errors}. Settings are backed up; inspect the Qtile log.")
 
 
 def main(argv=None):
