@@ -11,3 +11,104 @@ you need to keep.
 
 The companion documentation workspace is
 [worwin/arch-dotfiles](https://github.com/worwin/arch-dotfiles).
+
+## First VM Test
+
+Target: official `archlinux-2026.12.01-x86_64.iso`, Archinstall **4.5**,
+Generation 2 Hyper-V, UEFI, Secure Boot disabled, working virtual Ethernet and
+a disposable virtual disk of at least 24 GiB. Suggest 4 GiB RAM and 32 GiB disk
+for the first test. The launcher refuses non-Hyper-V machines for now.
+
+After connecting the ISO to the network, run as root:
+
+```bash
+pacman -Sy --needed git
+git clone --branch codex/phase-1-installer --single-branch https://github.com/worwin/arch-installer.git /root/arch-installer
+cd /root/arch-installer
+bash install.sh --dry-run
+```
+
+The package refresh above is for the disposable live ISO only. It is not the
+normal update procedure for an installed Arch system. The launcher does not
+update Archinstall, fetch scripts, or install dependencies behind your back.
+If the Git package install fails, stop and inspect the error rather than
+upgrading the entire live environment automatically.
+
+`--dry-run` collects your choices, checks that upstream understands them, then
+opens Archinstall in its no-install mode. Exit after reviewing/saving the
+configuration. **A dry run does not partition or install**, but upstream may
+write logs/configuration files on the live ISO. Do not select any option to save
+credentials. Do not upload the entire log directory.
+
+For the actual disposable-VM test, run:
+
+```bash
+bash install.sh
+```
+
+The launcher lists eligible disks without selecting a default. Enter a disk
+number, hostname, administrator username, account password and LUKS passphrase.
+For installation, type `ERASE /dev/<selected-disk>` exactly when asked.
+Passwords are entered privately, not as shell arguments.
+
+Archinstall then opens with the configuration loaded. Review it and select
+**Install** only when ready; its own final confirmation still applies. Never
+change the target disk within Archinstall after approving a different disk in
+the launcher: cancel and restart instead. The launcher does not use `--silent`
+and does not automatically reboot. An exit code of zero can also mean you exited
+the menu, so check Archinstall's success message before rebooting.
+
+## Installed Baseline
+
+- Whole selected disk only; no dual boot, resizing or existing-partition reuse.
+- GPT, 1 GiB unencrypted EFI at `/boot`, encrypted Btrfs for the remaining space.
+- `@`, `@home`, `@swap`; ZRAM enabled. `@swap` is reserved: no physical swapfile
+  or hibernation setup in this first iteration.
+- GRUB, Qtile on Xorg, LightDM GTK greeter, NetworkManager, PipeWire.
+- One sudo administrator; root password login remains disabled.
+- US keyboard, English locale, Europe/Berlin timezone as editable defaults.
+- Timeshift, grub-btrfs and cron installed; Timeshift-aware grub-btrfs daemon
+  configured. **Timeshift initialization, snapshot scheduling and restore
+  validation are not complete yet.** These packages alone are not a backup.
+- Hyper-V integration daemons enabled. No AUR, Flatpak app or npm app installs.
+- No imported personal Qtile configuration: use the packaged defaults first.
+
+The separate EFI `/boot` is not part of root snapshots. Kernel-update recovery
+must be tested before describing snapshots as a reliable rollback mechanism.
+Booting a snapshot and permanently restoring it are different operations.
+
+## Safety And Credentials
+
+The launcher excludes read-only, removable, mounted, active-swap and open mapped
+disks, and rechecks the selected disk before handing control to Archinstall.
+This is not a substitute for backups or reading the final erase confirmation.
+
+Our temporary configuration and credentials are private files under the live
+ISO's RAM-backed `/run`, removed when our launcher exits normally or handles an
+interruption. The account password is hashed before it reaches that file; LUKS
+requires the plaintext passphrase during installation. A forced power-off or
+`SIGKILL` cannot run cleanup; rebooting the live ISO clears its RAM-backed files.
+Archinstall has its own logging/saving behavior: never publish credentials,
+password hashes, raw logs or saved configuration without inspection.
+
+## Development Checks
+
+```bash
+python3 -m unittest discover -s tests -v
+bash -n install.sh
+bash -n scripts/configure-target.sh
+python3 installer.py --preview
+```
+
+`--preview` prints only repository defaults, without disk discovery, credentials,
+network checks or Archinstall execution. CI also checks the generated schema
+against upstream Archinstall in an Arch container using a fake disk object;
+this never performs filesystem operations. It does not replace a real VM test.
+
+Still to verify in Hyper-V: dry-run acceptance, explicit cancellation, two-disk
+selection safety, encrypted reboot, login, terminal launch, network, sound and
+ZRAM. Snapshot/restore testing follows a successful first boot.
+
+References: [Archinstall](https://github.com/archlinux/archinstall/tree/4.5),
+[ISO package manifest](https://mirror.23m.com/archlinux/iso/2026.12.01/arch/pkglist.x86_64.txt),
+[Hyper-V](https://wiki.archlinux.org/title/Hyper-V).

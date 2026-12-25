@@ -1,0 +1,23 @@
+name: Installer Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python -m unittest discover -s tests -v
+      - run: bash -n install.sh && bash -n scripts/configure-target.sh
+      - run: shellcheck install.sh scripts/configure-target.sh
+      - run: python installer.py --preview > /dev/null
+  upstream-schema:
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    steps:
+      - run: pacman -Syu --noconfirm archinstall git
+      - uses: actions/checkout@v4
+      - run: ARCHINSTALL_SCHEMA_TEST=1 python -m unittest discover -s tests -v

@@ -1,0 +1,26 @@
+{
+  "archinstall-language": "English",
+  "script": "guided",
+  "bootloader_config": {
+    "bootloader": "Grub",
+    "uki": false,
+    "removable": false
+  },
+  "locale_config": {
+    "kb_layout": "us",
+    "sys_enc": "UTF-8",
+    "sys_lang": "en_US"
+  },
+  "network_config": {"type": "nm"},
+  "profile_config": {
+    "profile": {"main": "Desktop", "details": ["Qtile"]},
+    "gfx_driver": "All open-source",
+    "greeter": "lightdm-gtk-greeter"
+  },
+  "audio_config": {"audio": "pipewire"},
+  "swap": {"enabled": true, "algorithm": "zstd"},
+  "kernels": ["linux"],
+  "ntp": true,
+  "timezone": "Europe/Berlin",
+  "services": ["NetworkManager", "lightdm", "cronie", "fstrim.timer"]
+}
