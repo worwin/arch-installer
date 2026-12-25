@@ -113,6 +113,14 @@ reports those failures rather than treating an accepted reload request as proof
 that the bar works. The profile includes a conditional, runtime-only X11 API
 compatibility fallback; see [asset notes](assets/README.md).
 
+Qtile hides empty workspaces, underlines the active workspace, uses 8-pixel
+window margins and labels its cancellable session exit button `Log Out`.
+Alt+Tab still switches Columns/Max layouts even though the layout label is hidden.
+X11 sessions start Picom with the XRender backend and 6-pixel rounded corners;
+no blur, fading or transparency is enabled. Qtile Wayland gets the same bar and
+gaps but not rounded corners: this Qtile version has no native rounding option,
+and Picom cannot composite Wayland windows.
+
 Qtile is the baseline for Hyper-V. Hyprland is an optional laptop/lab
 profile, subject to GPU compatibility; more RAM alone does not establish that
 a virtual GPU can run a Wayland compositor. Only tested choices should become

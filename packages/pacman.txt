@@ -11,6 +11,8 @@ sudo
 vim
 terminus-font
 qtile
+picom
+python-dbus-fast
 xorg-server
 xorg-xinit
 lightdm

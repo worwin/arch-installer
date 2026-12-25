@@ -25,9 +25,10 @@
 # SOFTWARE.
 
 import os
+import shutil
 
 import libqtile.resources
-from libqtile import bar, layout, qtile, widget
+from libqtile import bar, hook, layout, qtile, widget
 from libqtile.config import Click, Drag, Group, Key, Match, Screen
 from libqtile.lazy import lazy
 from libqtile.utils import guess_terminal
@@ -48,6 +49,13 @@ def ensure_x11_unmap_compatibility():
 
 
 ensure_x11_unmap_compatibility()
+
+
+@hook.subscribe.startup_once
+def start_x11_compositor():
+    # Wayland is already composited by Qtile; Picom is only for X11.
+    if qtile.core.name == "x11" and shutil.which("picom"):
+        qtile.spawn("picom --config /dev/null --backend xrender --corner-radius 6 --daemon")
 
 # mod1 - right alt key
 # mod2 -
@@ -148,8 +156,8 @@ for i in groups:
     )
 
 layouts = [
-    layout.Columns(border_focus_stack=["#d75f5f", "#8f3d3d"], border_width=4),
-    layout.Max(),
+    layout.Columns(border_focus_stack=["#d75f5f", "#8f3d3d"], border_width=2, margin=8),
+    layout.Max(border_width=2, margin=8),
     # Try more layouts by unleashing below layouts.
     # layout.Stack(num_stacks=2),
     # layout.Bsp(),
@@ -175,8 +183,14 @@ screens = [
     Screen(
         bottom=bar.Bar(
             [
-                widget.CurrentLayout(),
-                widget.GroupBox(),
+                widget.GroupBox(
+                    hide_unused=True,
+                    highlight_method="line",
+                    this_current_screen_border="#dddddd",
+                    this_screen_border="#999999",
+                    borderwidth=2,
+                    disable_drag=True,
+                ),
                 widget.Prompt(),
                 widget.WindowName(),
                 widget.Chord(
@@ -187,9 +201,9 @@ screens = [
                 ),
                 # NB Systray is incompatible with Wayland, consider using StatusNotifier instead
                 # widget.StatusNotifier(),
-                widget.Systray(),
+                widget.Systray() if getattr(qtile.core, "name", "x11") == "x11" else widget.StatusNotifier(),
                 widget.Clock(format="%Y-%m-%d %a %I:%M %p"),
-                widget.QuickExit(),
+                widget.QuickExit(default_text="Log Out", countdown_format="Cancel logout ({})"),
             ],
             24,
             # border_width=[2, 0, 2, 0],  # Draw top and bottom borders

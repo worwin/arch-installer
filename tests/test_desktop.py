@@ -38,6 +38,27 @@ class DesktopAssetTests(unittest.TestCase):
         self.assertNotIn('widget.TextBox("default config"', source)
         self.assertNotIn("Press &lt;M-r&gt; to spawn", source)
 
+    def test_clean_workspace_bar_and_logout(self):
+        source = (installer.HERE / "assets/qtile/config.py").read_text()
+        self.assertIn("hide_unused=True", source)
+        self.assertIn('highlight_method="line"', source)
+        self.assertIn('default_text="Log Out"', source)
+        self.assertNotIn("widget.CurrentLayout()", source)
+        self.assertIn("margin=8", source)
+
+    def test_compositor_is_only_started_for_x11(self):
+        tree = ast.parse((installer.HERE / "assets/qtile/config.py").read_text())
+        function = next(n for n in tree.body if isinstance(n, ast.FunctionDef)
+                        and n.name == "start_x11_compositor")
+        function.decorator_list = []
+        for backend, available, calls in (("wayland", True, 0), ("x11", False, 0), ("x11", True, 1)):
+            spawn = unittest.mock.Mock()
+            namespace = {"qtile": SimpleNamespace(core=SimpleNamespace(name=backend), spawn=spawn),
+                         "shutil": SimpleNamespace(which=lambda _: available)}
+            exec(compile(ast.Module(body=[function], type_ignores=[]), "config.py", "exec"), namespace)
+            namespace["start_x11_compositor"]()
+            self.assertEqual(spawn.call_count, calls)
+
     def run_compatibility_guard(self, extension):
         tree = ast.parse((installer.HERE / "assets/qtile/config.py").read_text())
         function = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
