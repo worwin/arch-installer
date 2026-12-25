@@ -21,3 +21,13 @@ jobs:
       - run: pacman -Syu --noconfirm archinstall git
       - uses: actions/checkout@v4
       - run: ARCHINSTALL_SCHEMA_TEST=1 python -m unittest discover -s tests -v
+  hyprland-config:
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    steps:
+      - run: pacman -Syu --noconfirm hyprland git
+      - uses: actions/checkout@v4
+      - run: |
+          useradd --create-home hyprtest
+          install -d -m 0700 -o hyprtest -g hyprtest /tmp/hyprland-test-runtime
+          runuser -u hyprtest -- env XDG_RUNTIME_DIR=/tmp/hyprland-test-runtime Hyprland --verify-config --config "$GITHUB_WORKSPACE/assets/hypr/hyprland.lua"

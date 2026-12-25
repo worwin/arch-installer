@@ -1,0 +1,6 @@
+# Optional laptop/lab profile; not installed by the default Hyper-V installer.
+hyprland
+hyprpaper
+waybar
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk

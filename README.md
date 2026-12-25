@@ -113,10 +113,43 @@ reports those failures rather than treating an accepted reload request as proof
 that the bar works. The profile includes a conditional, runtime-only X11 API
 compatibility fallback; see [asset notes](assets/README.md).
 
-Qtile is the baseline for Hyper-V. Hyprland is a future optional laptop/lab
+Qtile is the baseline for Hyper-V. Hyprland is an optional laptop/lab
 profile, subject to GPU compatibility; more RAM alone does not establish that
 a virtual GPU can run a Wayland compositor. Only tested choices should become
 installer defaults.
+
+## Optional Hyprland Profile
+
+Hyprland 0.57.x can be installed alongside Qtile for laptop/lab testing. It is
+not part of the default disk installer yet. Its separate package list is
+`packages/hyprland.txt`; install that set with a normal complete Arch upgrade,
+then run as your desktop user:
+
+```bash
+python3 scripts/prepare-hyprland.py --apply
+```
+
+This verifies the Lua config with the installed Hyprland binary and prepares
+Hyprland, Hyprpaper and a separate Waybar profile, keeping backups and a receipt.
+It does not launch a compositor, replace Qtile, enable a display manager, change
+Hyper-V memory settings or prove GPU compatibility. The existing shared wallpaper
+must be installed first using the Qtile desktop profile.
+
+The initial profile uses Alt+Enter/F12 for Alacritty, Alt+W to close a window,
+Alt+T for floating, Alt+1 through Alt+9 for workspaces, and Alt+Ctrl+Q to log out.
+Animations, blur and shadows are initially disabled for a conservative baseline.
+The wallpaper and bottom bar clock match the Qtile profile.
+
+`assets/lightdm/50-arch-installer.conf` is an optional GTK greeter drop-in for
+`/etc/lightdm/lightdm-gtk-greeter.conf.d/50-arch-installer.conf`. It exposes the
+session, clock and power menus without replacing LightDM or changing the default
+Qtile session. Back up any existing same-named file before installing it; do not
+restart LightDM during an active desktop session.
+
+On the next login, select **Hyprland**, not the UWSM entry, for the initial test.
+If the session fails, return to **Qtile**. A successful config check is not a
+successful compositor/graphics test. A Hyper-V basic framebuffer may not support
+Hyprland's rendering requirements, even when software OpenGL is available.
 
 The separate EFI `/boot` is not part of root snapshots. Kernel-update recovery
 must be tested before describing snapshots as a reliable rollback mechanism.

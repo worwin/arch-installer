@@ -1,0 +1,64 @@
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+REPO = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("prepare_hyprland", REPO / "scripts/prepare-hyprland.py")
+prepare_hyprland = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(prepare_hyprland)
+
+
+class HyprlandProfileTests(unittest.TestCase):
+    def test_preview_makes_no_changes(self):
+        with patch.object(prepare_hyprland, "prepare", side_effect=AssertionError), patch("builtins.print"):
+            self.assertEqual(prepare_hyprland.main([]), 0)
+
+    def test_profile_is_optional_and_has_no_machine_specific_paths(self):
+        lua = (REPO / "assets/hypr/hyprland.lua").read_text()
+        self.assertIn('hl.bind("ALT + Return"', lua)
+        self.assertIn('hl.bind("F12"', lua)
+        self.assertNotIn("/home/joshua", lua)
+        self.assertNotIn("sudo", lua)
+        defaults = json.loads((REPO / "config/defaults.json").read_text())
+        self.assertEqual(defaults["profile_config"]["profile"]["details"], ["Qtile"])
+
+    def test_waybar_uses_its_own_config_and_preserves_clock_style(self):
+        config = json.loads((REPO / "assets/waybar/config.json").read_text())
+        self.assertEqual(config["position"], "bottom")
+        self.assertIn("clock", config["modules-right"])
+        self.assertIn("tray", config["modules-right"])
+        self.assertIn("%I:%M %p", config["clock"]["format"])
+
+    def test_prepare_backs_up_user_files_and_does_not_change_qtile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            old = home / ".config/hypr/hyprland.lua"
+            old.parent.mkdir(parents=True)
+            old.write_text("-- previous settings\n")
+            qtile = home / ".config/qtile/config.py"
+            qtile.parent.mkdir()
+            qtile.write_text("# leave Qtile alone\n")
+            backup = prepare_hyprland.prepare(home)
+            self.assertEqual((backup / ".config/hypr/hyprland.lua").read_text(), "-- previous settings\n")
+            self.assertEqual(old.read_bytes(), (REPO / "assets/hypr/hyprland.lua").read_bytes())
+            self.assertEqual(qtile.read_text(), "# leave Qtile alone\n")
+            self.assertTrue((backup / "receipt.json").is_file())
+
+    @unittest.skipIf(sys.platform == "win32", "Windows may restrict symlink creation")
+    def test_prepare_refuses_symlinked_destination(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            elsewhere = home / "elsewhere"
+            elsewhere.mkdir()
+            (home / ".config").symlink_to(elsewhere, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                prepare_hyprland.prepare(home)
+            self.assertEqual(list(elsewhere.iterdir()), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -29,3 +29,16 @@ The original wallpaper is included without image modifications. Its SHA256 is:
 ```text
 4dad40f48b9369eacd333cdd2e7de8e3c3f2fd3c02c103f88f99fce60229b0bb
 ```
+
+## Optional Hyprland And Login Assets
+
+`hypr/` contains the separate Hyprland 0.57 Lua profile and a Hyprpaper 0.8
+configuration. `waybar/` contains its own bar files, separate from other user
+Waybar configurations. These are not applied by the default Qtile installer.
+
+`lightdm/50-arch-installer.conf` is an optional GTK greeter drop-in enabling a
+session selector, clock and power menu. It does not replace the display manager.
+
+Configuration API references:
+[Hyprland 0.57 example](https://github.com/hyprwm/Hyprland/blob/v0.57.2/example/hyprland.lua),
+[Hyprpaper](https://github.com/hyprwm/hyprpaper/tree/v0.8.5).

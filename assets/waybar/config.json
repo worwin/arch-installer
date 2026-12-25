@@ -1,0 +1,12 @@
+{
+  "layer": "top",
+  "position": "bottom",
+  "height": 26,
+  "modules-left": ["hyprland/workspaces"],
+  "modules-center": ["hyprland/window"],
+  "modules-right": ["tray", "clock", "custom/logout"],
+  "hyprland/workspaces": {"all-outputs": false},
+  "clock": {"format": "{:%Y-%m-%d %a %I:%M %p}", "tooltip-format": "{:%A, %d %B %Y}"},
+  "tray": {"spacing": 8},
+  "custom/logout": {"format": "Log Out", "on-click": "hyprctl dispatch 'hl.dsp.exit()'", "tooltip": false}
+}
