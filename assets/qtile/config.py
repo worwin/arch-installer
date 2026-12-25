@@ -69,6 +69,15 @@ def start_x11_compositor():
 mod = "mod1"
 terminal = "alacritty"
 
+
+class WorkspaceBox(widget.GroupBox):
+    @property
+    def groups(self):
+        # Keep two starting workspaces visible without cluttering the bar with nine.
+        return [group for group in super().groups
+                if group.name in ("1", "2") or group.windows or group.screen]
+
+
 keys = [
     # A list of available commands that can be bound to keys can be found
     # at https://docs.qtile.org/en/latest/manual/config/lazy.html
@@ -193,8 +202,8 @@ screens = [
     Screen(
         bottom=bar.Bar(
             [
-                widget.GroupBox(
-                    hide_unused=True,
+                WorkspaceBox(
+                    hide_unused=False,
                     highlight_method="line",
                     this_current_screen_border="#dddddd",
                     this_screen_border="#999999",
@@ -216,7 +225,7 @@ screens = [
                 widget.QuickExit(
                     default_text="Log Out",
                     countdown_format="Cancel {}s",
-                    countdown_start=3,
+                    countdown_start=4,
                     width=90,
                 ),
             ],

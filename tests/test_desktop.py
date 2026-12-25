@@ -40,7 +40,7 @@ class DesktopAssetTests(unittest.TestCase):
 
     def test_clean_workspace_bar_and_logout(self):
         source = (installer.HERE / "assets/qtile/config.py").read_text()
-        self.assertIn("hide_unused=True", source)
+        self.assertIn("WorkspaceBox(", source)
         self.assertIn('highlight_method="line"', source)
         self.assertIn('default_text="Log Out"', source)
         self.assertNotIn("widget.CurrentLayout()", source)
@@ -49,6 +49,25 @@ class DesktopAssetTests(unittest.TestCase):
         self.assertIn("width=90", source)
         self.assertIn("--corner-radius 12", source)
         self.assertIn("--active-opacity 0.94 --inactive-opacity 0.90", source)
+
+    def test_workspace_bar_keeps_two_and_shows_other_used_or_viewed_groups(self):
+        tree = ast.parse((installer.HERE / "assets/qtile/config.py").read_text())
+        cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "WorkspaceBox")
+        groups = [SimpleNamespace(name=str(i), windows=[], screen=None) for i in range(1, 10)]
+        class GroupBox:
+            @property
+            def groups(self):
+                return groups
+        namespace = {"widget": SimpleNamespace(GroupBox=GroupBox)}
+        exec(compile(ast.Module(body=[cls], type_ignores=[]), "config.py", "exec"), namespace)
+        box = namespace["WorkspaceBox"]()
+        self.assertEqual([g.name for g in box.groups], ["1", "2"])
+        groups[3].windows = [object()]
+        groups[7].screen = object()
+        self.assertEqual([g.name for g in box.groups], ["1", "2", "4", "8"])
+        groups[3].windows = []
+        groups[7].screen = None
+        self.assertEqual([g.name for g in box.groups], ["1", "2"])
 
     def test_compositor_is_only_started_for_x11(self):
         tree = ast.parse((installer.HERE / "assets/qtile/config.py").read_text())

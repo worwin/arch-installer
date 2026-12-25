@@ -113,12 +113,13 @@ reports those failures rather than treating an accepted reload request as proof
 that the bar works. The profile includes a conditional, runtime-only X11 API
 compatibility fallback; see [asset notes](assets/README.md).
 
-Qtile hides empty workspaces, underlines the active workspace, uses 4-pixel
+Qtile always shows workspaces 1 and 2, shows other workspaces only when occupied
+or currently viewed, underlines the active workspace, uses 4-pixel
 window margins and labels its cancellable session exit button `Log Out`.
 Alt+Tab still switches Columns/Max layouts even though the layout label is hidden.
 X11 sessions start Picom with the XRender backend, 12-pixel rounded corners,
 94% active/90% inactive opacity and no blur or fading. The logout countdown
-is three seconds, with a fixed-width button to keep its cancel label visible.
+is four seconds, with a fixed-width button to keep its cancel label visible.
 Qtile Wayland gets the same bar and
 gaps but not rounded corners: this Qtile version has no native rounding option,
 and Picom cannot composite Wayland windows.
