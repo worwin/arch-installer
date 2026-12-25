@@ -159,8 +159,15 @@ for i in groups:
     )
 
 layouts = [
-    layout.Columns(border_focus_stack=["#d75f5f", "#8f3d3d"], border_width=1, margin=4),
-    layout.Max(border_width=1, margin=4),
+    layout.Columns(
+        border_focus="#404040",
+        border_normal="#404040",
+        border_focus_stack="#404040",
+        border_normal_stack="#404040",
+        border_width=1,
+        margin=4,
+    ),
+    layout.Max(border_focus="#404040", border_normal="#404040", border_width=1, margin=4),
     # Try more layouts by unleashing below layouts.
     # layout.Stack(num_stacks=2),
     # layout.Bsp(),
@@ -241,6 +248,9 @@ bring_front_click = False
 floats_kept_above = True
 cursor_warp = False
 floating_layout = layout.Floating(
+    border_focus="#404040",
+    border_normal="#404040",
+    border_width=1,
     float_rules=[
         # Run the utility of `xprop` to see the wm class and name of an X client.
         *layout.Floating.default_float_rules,

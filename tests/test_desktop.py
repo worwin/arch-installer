@@ -63,6 +63,15 @@ class DesktopAssetTests(unittest.TestCase):
             namespace["start_x11_compositor"]()
             self.assertEqual(spawn.call_count, calls)
 
+    def test_window_borders_do_not_highlight_focus_in_red(self):
+        source = (installer.HERE / "assets/qtile/config.py").read_text()
+        self.assertNotIn("#d75f5f", source)
+        self.assertNotIn("#8f3d3d", source)
+        self.assertEqual(source.count('border_focus="#404040"'), 3)
+        self.assertEqual(source.count('border_normal="#404040"'), 3)
+        self.assertIn('border_focus_stack="#404040"', source)
+        self.assertIn('border_normal_stack="#404040"', source)
+
     def run_compatibility_guard(self, extension):
         tree = ast.parse((installer.HERE / "assets/qtile/config.py").read_text())
         function = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
