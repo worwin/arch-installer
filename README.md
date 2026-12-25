@@ -85,6 +85,34 @@ manual copy is required. See [asset provenance](assets/README.md).
 This remains a Qtile/X11 installation. Hyprland and any login-manager changes
 are separate future work; the captured configuration does not add either.
 
+## Live Desktop Iteration
+
+You do not need to reinstall to test desktop changes. On an already installed
+Arch machine with Qtile, clone this repository as your normal user. From that
+clone, run:
+
+```bash
+git pull --ff-only
+python3 scripts/apply-desktop.py --apply --reload
+```
+
+This command validates the profile using the installed Qtile version, backs up
+the existing user config, installs the wallpaper with a sudo prompt, and applies
+the same profile used by fresh installations. It reloads Qtile, not LightDM, so
+it does not intentionally close your applications or log you out. No flags means
+no changes. Do not run this script as root or run the disk installer on an
+already installed system.
+
+Backups and a receipt with the repository commit and asset checksums are stored
+in `~/.local/state/arch-installer/backups/qtile-*/`. To restore a previous config,
+copy that backup's `config.py.before` over `~/.config/qtile/config.py` and reload
+Qtile. Backups remain on the machine and are not uploaded to GitHub.
+
+Qtile is the baseline for Hyper-V. Hyprland is a future optional laptop/lab
+profile, subject to GPU compatibility; more RAM alone does not establish that
+a virtual GPU can run a Wayland compositor. Only tested choices should become
+installer defaults.
+
 The separate EFI `/boot` is not part of root snapshots. Kernel-update recovery
 must be tested before describing snapshots as a reliable rollback mechanism.
 Booting a snapshot and permanently restoring it are different operations.
