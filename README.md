@@ -5,7 +5,7 @@ Archinstall remains the installation engine; this repository contains only the
 launcher, install-time settings and validation tests. No ISO images, personal
 inventories, credentials or development notes belong here.
 
-The implementation is being developed on `codex/phase-1-installer`. It is not yet
+The installer is available directly on the default branch. It is not yet
 validated by an end-to-end Hyper-V installation. Do not use on a disk with data
 you need to keep.
 
@@ -23,7 +23,7 @@ After connecting the ISO to the network, run as root:
 
 ```bash
 pacman -Sy --needed git
-git clone --branch codex/phase-1-installer --single-branch https://github.com/worwin/arch-installer.git /root/arch-installer
+git clone https://github.com/worwin/arch-installer.git /root/arch-installer
 cd /root/arch-installer
 bash install.sh --dry-run
 ```
