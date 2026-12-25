@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -47,6 +48,14 @@ class HyprlandProfileTests(unittest.TestCase):
             self.assertEqual(old.read_bytes(), (REPO / "assets/hypr/hyprland.lua").read_bytes())
             self.assertEqual(qtile.read_text(), "# leave Qtile alone\n")
             self.assertTrue((backup / "receipt.json").is_file())
+
+    def test_receipt_survives_unavailable_git_metadata(self):
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(prepare_hyprland.subprocess, "run", return_value=SimpleNamespace(stdout="", returncode=128)):
+            backup = prepare_hyprland.prepare(Path(directory))
+            receipt = json.loads((backup / "receipt.json").read_text())
+            self.assertEqual(receipt["repository_commit"], "unavailable")
+            self.assertEqual(len(receipt["files"]), len(prepare_hyprland.FILES))
 
     @unittest.skipIf(sys.platform == "win32", "Windows may restrict symlink creation")
     def test_prepare_refuses_symlinked_destination(self):

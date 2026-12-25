@@ -52,9 +52,9 @@ def prepare(home):
             Path(temporary).unlink(missing_ok=True)
         receipt["files"][relative] = hashlib.sha256(data).hexdigest()
     receipt["repository_commit"] = subprocess.run(
-        ["git", "-C", str(REPO), "rev-parse", "HEAD"], check=True,
+        ["git", "-C", str(REPO), "rev-parse", "HEAD"], check=False,
         capture_output=True, text=True,
-    ).stdout.strip()
+    ).stdout.strip() or "unavailable"
     (backup / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     return backup
 
