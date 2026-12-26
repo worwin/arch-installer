@@ -22,6 +22,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
     hl.exec_cmd("swaybg -i /usr/share/backgrounds/arch-installer/arch_black_and_white_simple.png -m fill")
     hl.exec_cmd("waybar -c ~/.config/waybar/arch-installer/config.json -s ~/.config/waybar/arch-installer/style.css")
+    -- Laptop power management is opt-in; VMs do not sleep by default.
+    hl.exec_cmd("if [ -f ~/.config/hypr/arch-installer-hypridle.conf ]; then exec hypridle -c ~/.config/hypr/arch-installer-hypridle.conf; fi")
 end)
 
 hl.bind("ALT + Return", hl.dsp.exec_cmd("alacritty"))

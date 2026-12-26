@@ -159,6 +159,17 @@ The initial profile uses Alt+Enter/F12 for Alacritty, Alt+W to close a window,
 Alt+T for floating, Alt+1 through Alt+9 for workspaces, and Alt+Ctrl+Q to log out.
 Animations, blur and shadows are initially disabled for a conservative baseline.
 Hyprpolkitagent starts with the session to provide graphical administrator prompts.
+Laptop power timers are opt-in: install `packages/hyprland-power.txt`, then use
+`python3 scripts/prepare-hyprland.py --apply --power-management` on an installed
+Hyprland machine. After 15 idle minutes the screen turns off (input wakes it
+without locking); after 60 total idle minutes it locks and suspends to RAM.
+On resume it requires the existing login password through Hyprlock/PAM. No
+password is stored. Media/presentation idle inhibitors are respected. This does
+not configure hibernation, change lid-close policy or enable sleep on the default
+Hyper-V installation. Suspending interrupts remote access and background jobs.
+The helper only writes backed-up configuration: first screen-off/wake and
+suspend/resume tests must be performed on the actual laptop. Keep SSH available
+and have physical access when first testing the lock screen.
 The wallpaper and bottom bar clock match the Qtile profile.
 
 `assets/lightdm/50-arch-installer.conf` is an optional GTK greeter drop-in for

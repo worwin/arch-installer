@@ -59,6 +59,33 @@ class HyprlandProfileTests(unittest.TestCase):
             self.assertEqual(qtile.read_text(), "# leave Qtile alone\n")
             self.assertTrue((backup / "receipt.json").is_file())
 
+    def test_power_management_is_optional_and_backs_up_existing_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home = Path(directory)
+            prepare_hyprland.prepare(home)
+            idle = home / ".config/hypr/arch-installer-hypridle.conf"
+            self.assertFalse(idle.exists())
+            idle.write_text("# previous timer settings\n")
+            backup = prepare_hyprland.prepare(home, power_management=True)
+            self.assertEqual((backup / ".config/hypr/arch-installer-hypridle.conf").read_text(),
+                             "# previous timer settings\n")
+            self.assertIn("timeout = 900", idle.read_text())
+            self.assertIn("timeout = 3600", idle.read_text())
+            self.assertIn("inhibit_sleep = 3", idle.read_text())
+            self.assertNotIn("hibernate", idle.read_text())
+            receipt = json.loads((backup / "receipt.json").read_text())
+            self.assertEqual(len(receipt["files"]), len(prepare_hyprland.FILES + prepare_hyprland.POWER_FILES))
+
+    def test_screen_blank_does_not_lock_and_idle_inhibitors_are_respected(self):
+        idle = (REPO / "assets/hypr/arch-installer-hypridle.conf").read_text()
+        first_listener = idle.split("listener {", 2)[1]
+        self.assertNotIn("lock-session", first_listener)
+        self.assertIn("on-resume = hyprctl", first_listener)
+        self.assertIn('action = "enable"', first_listener)
+        self.assertIn("ignore_wayland_inhibit = false", idle)
+        self.assertIn("ignore_dbus_inhibit = false", idle)
+        self.assertIn("ignore_systemd_inhibit = false", idle)
+
     def test_receipt_survives_unavailable_git_metadata(self):
         with tempfile.TemporaryDirectory() as directory, \
              patch.object(prepare_hyprland.subprocess, "run", return_value=SimpleNamespace(stdout="", returncode=128)):

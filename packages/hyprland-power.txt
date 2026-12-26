@@ -1,0 +1,3 @@
+# Optional physical-laptop idle/sleep support, not part of the VM baseline.
+hypridle
+hyprlock
