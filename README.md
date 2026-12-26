@@ -158,6 +158,7 @@ must be installed first using the Qtile desktop profile.
 The initial profile uses Alt+Enter/F12 for Alacritty, Alt+W to close a window,
 Alt+T for floating, Alt+1 through Alt+9 for workspaces, and Alt+Ctrl+Q to log out.
 Animations, blur and shadows are initially disabled for a conservative baseline.
+Hyprpolkitagent starts with the session to provide graphical administrator prompts.
 The wallpaper and bottom bar clock match the Qtile profile.
 
 `assets/lightdm/50-arch-installer.conf` is an optional GTK greeter drop-in for

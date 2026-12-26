@@ -41,6 +41,8 @@ class HyprlandProfileTests(unittest.TestCase):
         self.assertIn("swaybg -i /usr/share/backgrounds/arch-installer/", lua)
         self.assertIn(" -m fill", lua)
         self.assertNotIn("hyprpaper", lua)
+        self.assertIn("hyprpolkitagent", packages)
+        self.assertIn("/usr/lib/hyprpolkitagent/hyprpolkitagent", lua)
 
     def test_prepare_backs_up_user_files_and_does_not_change_qtile(self):
         with tempfile.TemporaryDirectory() as directory:

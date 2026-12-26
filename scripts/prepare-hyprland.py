@@ -67,7 +67,7 @@ def main(argv=None):
         return 0
     if sys.platform != "linux" or os.geteuid() == 0:
         raise ValueError("Run as the normal desktop user on Linux, not with sudo.")
-    for command in ("Hyprland", "swaybg", "waybar"):
+    for command in ("Hyprland", "swaybg", "waybar", "/usr/lib/hyprpolkitagent/hyprpolkitagent"):
         if not shutil.which(command):
             raise ValueError(f"Missing optional profile dependency: {command}")
     version = subprocess.run(["Hyprland", "--version"], check=True, capture_output=True, text=True).stdout
