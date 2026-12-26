@@ -15,6 +15,7 @@ class SessionMenuTests(unittest.TestCase):
             entry = config["Desktop Entry"]
             self.assertEqual(entry["Name"], "Qtile" if name == "qtile" else "Hyprland")
             self.assertEqual(entry["X-LightDM-Session-Type"], kind)
+            self.assertEqual(entry["X-LightDM-DesktopName"], entry["Name"])
             self.assertTrue(entry["TryExec"].startswith("/usr/bin/"))
 
     def test_filter_does_not_remove_packaged_sessions_or_restart_login(self):

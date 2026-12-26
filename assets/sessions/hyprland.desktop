@@ -4,5 +4,5 @@ Comment=Hyprland Wayland session
 Exec=/usr/bin/start-hyprland
 TryExec=/usr/bin/start-hyprland
 Type=Application
-DesktopNames=Hyprland;
+X-LightDM-DesktopName=Hyprland
 X-LightDM-Session-Type=wayland
