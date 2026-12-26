@@ -14,6 +14,7 @@ jobs:
       - run: bash -n install.sh && bash -n scripts/configure-target.sh && bash -n scripts/install-desktop.sh
       - run: shellcheck install.sh scripts/configure-target.sh scripts/install-desktop.sh
       - run: bash -n scripts/backup-desktop.sh && shellcheck scripts/backup-desktop.sh
+      - run: bash -n scripts/configure-sessions.sh && shellcheck scripts/configure-sessions.sh
       - run: python installer.py --preview > /dev/null
   upstream-schema:
     runs-on: ubuntu-latest

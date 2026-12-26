@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Qtile
+Comment=Qtile X11 fallback
+Exec=/usr/bin/qtile start -b x11
+TryExec=/usr/bin/qtile
+Type=Application
+DesktopNames=Qtile;
+X-LightDM-Session-Type=x
