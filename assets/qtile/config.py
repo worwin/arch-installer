@@ -56,7 +56,7 @@ def start_x11_compositor():
     # Wayland is already composited by Qtile; Picom is only for X11.
     if qtile.core.name == "x11" and shutil.which("picom"):
         qtile.spawn(
-            "picom --config /dev/null --backend xrender --corner-radius 12 "
+            "picom --config /dev/null --backend xrender --no-use-damage --corner-radius 12 "
             "--active-opacity 0.94 --inactive-opacity 0.90 --daemon"
         )
 

@@ -48,6 +48,7 @@ class DesktopAssetTests(unittest.TestCase):
         self.assertIn('countdown_format="Cancel {}s"', source)
         self.assertIn("width=90", source)
         self.assertIn("--corner-radius 12", source)
+        self.assertIn("--backend xrender --no-use-damage", source)
         self.assertIn("--active-opacity 0.94 --inactive-opacity 0.90", source)
 
     def test_workspace_bar_keeps_two_and_shows_other_used_or_viewed_groups(self):

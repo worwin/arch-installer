@@ -123,6 +123,10 @@ a two-pixel off-white border; inactive borders remain dark grey.
 X11 sessions start Picom with the XRender backend, 12-pixel rounded corners,
 94% active/90% inactive opacity and no blur or fading. The logout countdown
 is four seconds, with a fixed-width button to keep its cancel label visible.
+Picom uses full redraw (`--no-use-damage`): a Hyper-V focus-switch test showed
+missing border edges with incremental redraw. Full redraw kept all four edges
+visible in captured tests, but may cost more CPU. Rounded corners still clip
+the square Qtile border; this is not native curved-border rendering.
 Qtile Wayland gets the same bar and
 gaps but not rounded corners: this Qtile version has no native rounding option,
 and Picom cannot composite Wayland windows.
