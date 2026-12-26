@@ -87,9 +87,9 @@ class DesktopAssetTests(unittest.TestCase):
         source = (installer.HERE / "assets/qtile/config.py").read_text()
         self.assertNotIn("#d75f5f", source)
         self.assertNotIn("#8f3d3d", source)
-        self.assertEqual(source.count('border_focus="#eeeeee"'), 3)
+        self.assertEqual(source.count('border_focus="#404040"'), 3)
         self.assertEqual(source.count('border_normal="#404040"'), 3)
-        self.assertIn('border_focus_stack="#eeeeee"', source)
+        self.assertIn('border_focus_stack="#404040"', source)
         self.assertIn('border_normal_stack="#404040"', source)
 
     def test_title_centres_on_screen_and_stays_inside_widget(self):

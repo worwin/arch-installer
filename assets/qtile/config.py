@@ -188,15 +188,15 @@ for i in groups:
 
 layouts = [
     layout.Columns(
-        border_focus="#eeeeee",
+        border_focus="#404040",
         border_normal="#404040",
-        border_focus_stack="#eeeeee",
+        border_focus_stack="#404040",
         border_normal_stack="#404040",
         border_width=2,
         border_on_single=True,
         margin=4,
     ),
-    layout.Max(border_focus="#eeeeee", border_normal="#404040", border_width=2, margin=4),
+    layout.Max(border_focus="#404040", border_normal="#404040", border_width=2, margin=4),
     # Try more layouts by unleashing below layouts.
     # layout.Stack(num_stacks=2),
     # layout.Bsp(),
@@ -279,7 +279,7 @@ bring_front_click = False
 floats_kept_above = True
 cursor_warp = False
 floating_layout = layout.Floating(
-    border_focus="#eeeeee",
+    border_focus="#404040",
     border_normal="#404040",
     border_width=2,
     float_rules=[

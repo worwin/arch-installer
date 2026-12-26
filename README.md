@@ -118,8 +118,8 @@ or currently viewed, underlines the active workspace, uses 4-pixel
 window margins and labels its cancellable session exit button `Log Out`.
 Alt+Tab still switches Columns/Max layouts even though the layout label is hidden.
 The 28-pixel bottom bar uses larger workspace numbers, a centred window title
-(clamped when space is limited) and extra clock spacing. Focused windows have
-a two-pixel off-white border; inactive borders remain dark grey.
+(clamped when space is limited) and extra clock spacing. All windows have
+the same two-pixel dark grey border, with no focus-outline highlighting.
 X11 sessions start Picom with the XRender backend, 12-pixel rounded corners,
 94% active/90% inactive opacity and no blur or fading. The logout countdown
 is four seconds, with a fixed-width button to keep its cancel label visible.
